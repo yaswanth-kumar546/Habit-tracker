@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker & Productivity Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dark-mode">
+
+    <!-- Auth View -->
+    <div id="auth-view" class="view-container active">
+        <div class="auth-box glass-panel">
+            <h1 class="gradient-text">Welcome Back</h1>
+            <p class="subtitle">Track habits, level up, and achieve your goals.</p>
+            
+            <form id="login-form">
+                <input type="text" id="username" placeholder="Username" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="submit" class="btn primary-btn">Login</button>
+            </form>
+            <form id="register-form" style="display: none;">
+                <input type="email" id="reg-email" placeholder="Email" required>
+                <input type="text" id="reg-username" placeholder="Username" required>
+                <input type="password" id="reg-password" placeholder="Password" required>
+                <button type="submit" class="btn primary-btn">Register</button>
+            </form>
+            
+            <p class="toggle-auth">
+                <span id="toggle-to-reg">Don't have an account? <b>Register</b></span>
+                <span id="toggle-to-login" style="display:none;">Already have an account? <b>Login</b></span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Main App View -->
+    <div id="app-view" class="view-container" style="display: none;">
+        <nav class="sidebar glass-panel">
+            <div class="logo">
+                <i class="fa-solid fa-fire"></i>
+                <span class="gradient-text">Tracker</span>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-target="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</li>
+                <li data-target="tasks"><i class="fa-solid fa-list-check"></i> Tasks</li>
+                <li data-target="habits"><i class="fa-solid fa-calendar-check"></i> Habits</li>
+                <li data-target="profile"><i class="fa-solid fa-user"></i> Profile</li>
+            </ul>
+            <div class="user-summary">
+                <p>Lvl. <span id="nav-level">1</span></p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="nav-xp-bar" style="width: 0%"></div>
+                </div>
+                <button id="logout-btn" class="btn secondary-btn"><i class="fa-solid fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            
+            <!-- Dashboard View -->
+            <section id="dashboard" class="page-section active">
+                <h2>Dashboard</h2>
+                <div class="stats-grid">
+                    <div class="stat-card glass-panel">
+                        <i class="fa-solid fa-list-check text-accent"></i>
+                        <h3 id="stat-tasks-done">0</h3>
+                        <p>Tasks Today</p>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <i class="fa-solid fa-calendar-check text-primary"></i>
+                        <h3 id="stat-habits-done">0</h3>
+                        <p>Habits Logged</p>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <i class="fa-solid fa-bolt text-warning"></i>
+                        <h3 id="stat-score">0</h3>
+                        <p>Productivity Score</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tasks View -->
+            <section id="tasks" class="page-section" style="display: none;">
+                <div class="header-action">
+                    <h2>Task Manager</h2>
+                    <button class="btn primary-btn" id="open-task-modal"><i class="fa-solid fa-plus"></i> Add Task</button>
+                </div>
+                <div class="task-filters glass-panel">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="pending">Pending</button>
+                    <button class="filter-btn" data-filter="completed">Completed</button>
+                </div>
+                <div id="task-list" class="list-container">
+                    <!-- Tasks will be injected here -->
+                </div>
+            </section>
+
+            <!-- Habits View -->
+            <section id="habits" class="page-section" style="display: none;">
+                <div class="header-action">
+                    <h2>Habit Tracker</h2>
+                    <button class="btn primary-btn" id="open-habit-modal"><i class="fa-solid fa-plus"></i> New Habit</button>
+                </div>
+                <div id="habit-list" class="list-container grid-layout">
+                    <!-- Habits will be injected here -->
+                </div>
+            </section>
+
+            <!-- Profile View -->
+            <section id="profile" class="page-section" style="display: none;">
+                <h2>Profile & Gamification</h2>
+                <div class="profile-card glass-panel">
+                    <div class="avatar-ring">
+                        <i class="fa-solid fa-user-astronaut"></i>
+                    </div>
+                    <h3 id="prof-username">User</h3>
+                    <p class="level-text">Level <span id="prof-level">1</span></p>
+                    <div class="progress-bar-container large">
+                        <div class="progress-bar" id="prof-xp-bar" style="width: 0%"></div>
+                    </div>
+                    <p class="xp-text"><span id="prof-xp">0</span> / 100 XP</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="task-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content glass-panel">
+            <h3>Add New Task</h3>
+            <form id="add-task-form">
+                <input type="text" id="task-title" placeholder="Task Title" required>
+                <textarea id="task-desc" placeholder="Description (optional)"></textarea>
+                <div class="form-row">
+                    <select id="task-priority">
+                        <option value="High">🔴 High Priority</option>
+                        <option value="Medium" selected>🟡 Medium Priority</option>
+                        <option value="Low">🟢 Low Priority</option>
+                    </select>
+                    <input type="date" id="task-date">
+                </div>
+                <select id="task-category">
+                    <option value="Personal">Personal</option>
+                    <option value="Work">Work</option>
+                    <option value="Study">Study</option>
+                    <option value="Shopping">Shopping</option>
+                </select>
+                <div class="modal-actions">
+                    <button type="button" class="btn secondary-btn close-modal">Cancel</button>
+                    <button type="submit" class="btn primary-btn">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="habit-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content glass-panel">
+            <h3>Add New Habit</h3>
+            <form id="add-habit-form">
+                <input type="text" id="habit-title" placeholder="Habit Title" required>
+                <select id="habit-category">
+                    <option value="Health">Health</option>
+                    <option value="Productivity">Productivity</option>
+                    <option value="Learning">Learning</option>
+                </select>
+                <div class="modal-actions">
+                    <button type="button" class="btn secondary-btn close-modal">Cancel</button>
+                    <button type="submit" class="btn primary-btn">Save Habit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
